@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Mini Chat</title>
+<style>
+body { font-family: Arial, sans-serif; background:#121212; color:#fff; text-align:center; }
+#chatBox { max-width:600px; margin:20px auto; background:#1e1e1e; padding:20px; border-radius:10px; }
+input, button { padding:10px; margin:5px; border:none; border-radius:5px; }
+input { width:70%; }
+button { background:#4caf50; color:#fff; cursor:pointer; }
+button:hover { background:#45a049; }
+.message { text-align:left; background:#2a2a2a; padding:8px; border-radius:5px; margin:5px 0; }
+.message b { color:#4caf50; }
+</style>
+</head>
+<body>
+
+<h2>💬 Mini Chat</h2>
+<div id="chatBox">
+  <div id="messages"></div>
+  <input type="text" id="pseudo" placeholder="Ton pseudo"><br>
+  <input type="text" id="msg" placeholder="Ton message"><br>
+  <button onclick="sendMessage()">Envoyer</button>
+  <button onclick="loadMessages()">Rafraîchir</button>
+</div>
+
+<script>
+// 🔹 Ton URL SheetDB
+const API_URL = "https://sheetdb.io/api/v1/1gw0wkmuuae2p";
+
+// Envoyer un message
+function sendMessage() {
+  let pseudo = document.getElementById("pseudo").value.trim();
+  let msg = document.getElementById("msg").value.trim();
+  if(!pseudo || !msg) {
+    alert("Remplis ton pseudo et ton message !");
+    return;
+  }
+
+  fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      data: [{
+        pseudo: pseudo,
+        message: msg,
+        date: new Date().toLocaleString()
+      }]
+    })
+  })
+  .then(res => res.json())
+  .then(() => {
+    document.getElementById("msg").value = "";
+    loadMessages();
+  })
+  .catch(err => alert("Erreur: " + err));
+}
+
+// Charger les messages
+function loadMessages() {
+  fetch(API_URL)
+    .then(res => res.json())
+    .then(data => {
+      let box = document.getElementById("messages");
+      box.innerHTML = "";
+      data.reverse().forEach(row => {
+        if(row.pseudo && row.message){
+          box.innerHTML += `<div class="message"><b>${row.pseudo}:</b> ${row.message} <br><small>${row.date || ""}</small></div>`;
+        }
+      });
+    });
+}
+
+// Charger au démarrage
+loadMessages();
+</script>
+</body>
+</html>
