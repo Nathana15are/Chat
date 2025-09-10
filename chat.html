@@ -4,14 +4,16 @@
 <meta charset="UTF-8">
 <title>Mini Chat</title>
 <style>
-body { font-family: Arial, sans-serif; background:#121212; color:#fff; text-align:center; }
+body { font-family: Arial; background:#121212; color:#fff; text-align:center; }
 #chatBox { max-width:600px; margin:20px auto; background:#1e1e1e; padding:20px; border-radius:10px; }
+#messages { max-height:400px; overflow-y:auto; text-align:left; }
 input, button { padding:10px; margin:5px; border:none; border-radius:5px; }
 input { width:70%; }
 button { background:#4caf50; color:#fff; cursor:pointer; }
 button:hover { background:#45a049; }
-.message { text-align:left; background:#2a2a2a; padding:8px; border-radius:5px; margin:5px 0; }
-.message b { color:#4caf50; }
+.message { background:#2a2a2a; padding:8px; border-radius:5px; margin:5px 0; display:flex; align-items:center; }
+.avatar { width:30px; height:30px; border-radius:50%; margin-right:10px; display:inline-block; }
+.message b { margin-right:5px; }
 </style>
 </head>
 <body>
@@ -22,12 +24,24 @@ button:hover { background:#45a049; }
   <input type="text" id="pseudo" placeholder="Ton pseudo"><br>
   <input type="text" id="msg" placeholder="Ton message"><br>
   <button onclick="sendMessage()">Envoyer</button>
-  <button onclick="loadMessages()">Rafraîchir</button>
 </div>
 
 <script>
-// 🔹 Ton URL SheetDB
 const API_URL = "https://sheetdb.io/api/v1/1gw0wkmuuae2p";
+
+// Générer une couleur à partir du pseudo
+function getColor(name) {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) {
+    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  let color = '#';
+  for (let i = 0; i < 3; i++) {
+    let value = (hash >> (i * 8)) & 0xFF;
+    color += ('00' + value.toString(16)).substr(-2);
+  }
+  return color;
+}
 
 // Envoyer un message
 function sendMessage() {
@@ -66,14 +80,19 @@ function loadMessages() {
       box.innerHTML = "";
       data.reverse().forEach(row => {
         if(row.pseudo && row.message){
-          box.innerHTML += `<div class="message"><b>${row.pseudo}:</b> ${row.message} <br><small>${row.date || ""}</small></div>`;
+          let color = getColor(row.pseudo);
+          box.innerHTML += `<div class="message">
+            <div class="avatar" style="background:${color}"></div>
+            <b style="color:${color}">${row.pseudo}:</b> ${row.message} <br><small>${row.date || ""}</small>
+          </div>`;
         }
       });
+      box.scrollTop = box.scrollHeight;
     });
 }
 
-// Charger au démarrage
 loadMessages();
+setInterval(loadMessages, 5000);
 </script>
 </body>
 </html>
